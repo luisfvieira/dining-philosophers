@@ -1,4 +1,4 @@
-# Dining Philosophers C++
+# Dining Philosophers
 
 In computer science, the dining philosophers problem is a classic concurrency problem used to illustrate synchronization issues and deadlock-avoidance techniques.
 
