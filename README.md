@@ -54,8 +54,8 @@ The interactive TUI is written in pure C++20 with ANSI/UTF-8 escape codes (zero 
 Clone the repository:
 
 ```bash
-git clone git@github.com:luisfvieira/DiningPhilosphersCpp.git
-cd DiningPhilosphersCpp
+git clone git@github.com:luisfvieira/dining-philosphers.git
+cd dining-philosphers
 ```
 
 ## Building and Running Locally
