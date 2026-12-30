@@ -6,7 +6,7 @@ RUN apk add --no-cache \
 
 WORKDIR /src
 
-COPY src/CMakeLists.txt src/philosophers.cpp ./
+COPY src/ ./
 
 RUN cmake -S . -B build -DCMAKE_BUILD_TYPE=Release && \
     cmake --build build

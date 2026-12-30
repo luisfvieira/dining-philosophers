@@ -2,7 +2,46 @@
 
 In computer science, the dining philosophers problem is a classic concurrency problem used to illustrate synchronization issues and deadlock-avoidance techniques.
 
-This C++20 implementation is based on the [Wikipedia](https://en.wikipedia.org/wiki/Dining_philosophers_problem) example, extended to **9 named philosophers** using the **resource hierarchy** strategy (each philosopher always locks the lower-numbered mutex first to prevent circular wait and deadlock).
+This C++20 implementation is based on the [Wikipedia](https://en.wikipedia.org/wiki/Dining_philosophers_problem) example, extended to **9 named philosophers** using the **resource hierarchy** strategy (each philosopher always locks the lower-numbered mutex first to prevent circular wait and deadlock), complete with a live **terminal UI** showing the circular table, philosopher states, and fork ownership in real time.
+
+## Terminal UI
+
+![Dining Philosophers Terminal UI](assets/tui-demo.gif)
+
+The interactive TUI is written in pure C++20 with ANSI/UTF-8 escape codes (zero external dependencies) and works locally, over SSH, and inside `docker run -it`:
+
+- **Circular table & 9 philosophers**: `Socrates`, `Plato`, `Aristotle`, `Diogenes`, `Heraclitus`, `Marcus Aurelius`, `Seneca`, `Epictetus`, and `Thomas Aquinas` sit around an oval dining table with forks `F1`–`F9` placed between neighboring seats.
+- **Real-time states**:
+  - `○ THINK` (cyan): thinking, with countdown timer and progress bar.
+  - `◎ HUNGRY` (magenta): hungry and waiting for the first fork.
+  - `◆ WAIT Fx` (yellow): holding the first fork while waiting for the second.
+  - `● EATING` (green): holding both forks and eating, with countdown timer and progress bar.
+- **Visual fork ownership**: free forks (`○F1`–`○F9`) rest along the table rim. When picked up, they light up (`◆` while waiting, `●` while eating) and slide toward their owner with a dotted connector line.
+- **Resource hierarchy explained on screen**: each card displays its lock order (`F1→F2`, …, `F8→F9`) and completed meal count (`#N`). `Thomas Aquinas` is marked with `F1→F9★` to highlight the reversed lock order that breaks circular wait and prevents deadlock.
+- **Responsive layout**: terminals `>= 96×32` display the full circular table; smaller terminals automatically switch to a compact table view.
+
+### CLI Modes & Controls
+
+| Option / Key | Behavior |
+| --- | --- |
+| *(default on TTY)* | Launches the interactive circular-table TUI |
+| `--tui` | Forces the interactive TUI |
+| `--plain` | Prints plain text logs line by line (automatically used when `stdout` is not a TTY, e.g. pipes or `journald`) |
+| `-h`, `--help` | Shows usage information |
+| `q`, `Esc`, `Ctrl+C` | Stops all threads cleanly and restores the terminal |
+
+## Project Structure
+
+```text
+├── assets/
+│   └── tui-demo.gif         # Terminal UI preview
+├── src/
+│   ├── CMakeLists.txt       # CMake build configuration (C++20)
+│   ├── philosophers.cpp     # CLI entry point and signal handling
+│   ├── simulation.hpp/.cpp  # Thread-safe simulation engine & fork mutexes
+│   └── tui.hpp/.cpp         # Circular-table ANSI/UTF-8 terminal renderer
+└── Dockerfile               # Multi-stage Alpine Linux build
+```
 
 ## Requirements
 
@@ -41,13 +80,9 @@ For a debug build, replace `Release` with `Debug`. To clean build artifacts, rem
 ### Option 2: Direct compilation with `g++`
 
 ```bash
-g++ -std=c++20 -O2 -Wall -Wextra -pthread src/philosophers.cpp -o philosophers
+g++ -std=c++20 -O2 -Wall -Wextra -pthread src/philosophers.cpp src/simulation.cpp src/tui.cpp -o philosophers
 ./philosophers
 ```
-
-### Stopping the simulation
-
-Press `Ctrl+C` (`SIGINT`) or send `SIGTERM`. Each philosopher thread finishes its current action and exits cleanly.
 
 ## Building and Running with Docker
 

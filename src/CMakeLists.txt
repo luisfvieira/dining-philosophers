@@ -8,7 +8,11 @@ set(CMAKE_CXX_EXTENSIONS OFF)
 set(THREADS_PREFER_PTHREAD_FLAG ON)
 find_package(Threads REQUIRED)
 
-add_executable(philosophers philosophers.cpp)
+add_executable(philosophers
+  philosophers.cpp
+  simulation.cpp
+  tui.cpp
+)
 target_link_libraries(philosophers PRIVATE Threads::Threads)
 
 if(CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
